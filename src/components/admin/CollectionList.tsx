@@ -49,6 +49,9 @@ async function parseApiError(res: Response): Promise<string> {
   if (res.status === 503) {
     return 'Database is temporarily unavailable. Check MongoDB Atlas (cluster not paused, Network Access allows your server).'
   }
+  if (res.status === 500) {
+    return 'Server error loading CMS data. In Masar Terminal: git pull, npm install --ignore-scripts, then Restart Node.js in cPanel. If it persists, Restart MongoDB Atlas cluster.'
+  }
 
   return `Could not load items (HTTP ${res.status}).`
 }

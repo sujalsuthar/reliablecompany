@@ -5,6 +5,7 @@ import { COLLECTION_CONFIGS } from '@/lib/cms/collections'
 import { resolveCollectionPath } from '@/lib/cms/navigation'
 import { formValuesToItem } from '@/lib/cms/transform'
 import type { CmsCollection } from '@/lib/cms/types'
+import { cmsDatabaseErrorResponse } from '@/lib/cms/api-response'
 import {
   deleteCollectionItem,
   getCollectionItem,
@@ -25,12 +26,16 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: 'Unknown collection' }, { status: 404 })
   }
 
-  const item = await getCollectionItem(config.key, params.id)
-  if (!item) {
-    return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  }
+  try {
+    const item = await getCollectionItem(config.key, params.id)
+    if (!item) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    }
 
-  return NextResponse.json({ item })
+    return NextResponse.json({ item })
+  } catch (error) {
+    return cmsDatabaseErrorResponse(error)
+  }
 }
 
 export async function PUT(request: NextRequest, { params }: RouteParams) {

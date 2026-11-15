@@ -47,10 +47,23 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null)
 
   useEffect(() => {
-    fetch('/api/cms/stats', { credentials: 'include', cache: 'no-store' })
+    const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), 15_000)
+
+    fetch('/api/cms/stats', {
+      credentials: 'include',
+      cache: 'no-store',
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => setStats(data as DashboardStats | null))
       .catch(() => setStats(null))
+      .finally(() => window.clearTimeout(timer))
+
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
   }, [])
 
   const cards = [

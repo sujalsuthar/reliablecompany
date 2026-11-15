@@ -296,7 +296,13 @@ export async function getStore(): Promise<CmsStore> {
     return initial
   }
 
-  let store = migrateStore(raw)
+  let store: CmsStore
+  try {
+    store = migrateStore(raw)
+  } catch (error) {
+    console.error('[cms] migrateStore failed — using raw store:', error)
+    store = raw
+  }
 
   if ((store.profileVersion ?? 0) < PROFILE_VERSION) {
     const version = store.profileVersion ?? 0
@@ -307,7 +313,13 @@ export async function getStore(): Promise<CmsStore> {
       store = migrateToV14(store)
     }
     store = { ...store, profileVersion: PROFILE_VERSION }
-    await persistStore(store)
+    try {
+      await persistStore(store)
+    } catch (error) {
+      console.error('[cms] migration persist failed — serving store read-only:', error)
+      setCachedStore(store)
+      return store
+    }
     return store
   }
 
