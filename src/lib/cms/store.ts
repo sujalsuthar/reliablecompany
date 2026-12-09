@@ -24,7 +24,13 @@ import {
 import { mergePageSeo } from '@/lib/cms/page-seo'
 import { COMPANY_ADDRESS, COMPANY_FACEBOOK_URL, COMPANY_PHONE, LOGO_PATH } from '@/lib/brand'
 import { DEFAULT_MEGA_MENU_IMAGE, DEFAULT_PAGE_HERO_IMAGES } from '@/lib/page-heroes'
-import { readRawStore, writeRawStore } from '@/lib/cms/storage'
+import {
+  isMongoEnabled,
+  readCollectionFromMongo,
+  readRawStore,
+  writeRawStore,
+} from '@/lib/cms/storage'
+import { resetMongoClient } from '@/lib/cms/mongodb'
 import { buildSeedServices } from '@/lib/service-catalog'
 import type { Division, Hero, SiteSettings, TeamMember, WhyStat } from '@/lib/types'
 
@@ -272,13 +278,27 @@ async function persistStore(store: CmsStore) {
   await writeRawStore(store)
 }
 
+async function readRawStoreWithRetry(): Promise<CmsStore | null> {
+  let lastError: unknown
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await readRawStore()
+    } catch (error) {
+      lastError = error
+      clearCachedStore()
+      resetMongoClient()
+    }
+  }
+  throw lastError
+}
+
 export async function getStore(): Promise<CmsStore> {
   const cached = getCachedStore()
   if (cached) return cached
 
   let raw: CmsStore | null
   try {
-    raw = await readRawStore()
+    raw = await readRawStoreWithRetry()
   } catch (error) {
     clearCachedStore()
     throw error
@@ -387,6 +407,17 @@ type CollectionItemMap = {
 export async function listCollection<K extends CmsCollection>(
   collection: K,
 ): Promise<CollectionItemMap[K][]> {
+  if (isMongoEnabled()) {
+    try {
+      const slice = await readCollectionFromMongo(collection)
+      if (Array.isArray(slice)) return slice as CollectionItemMap[K][]
+    } catch (error) {
+      console.error(`[cms] ${collection} slice read failed — full store fallback:`, error)
+      clearCachedStore()
+      resetMongoClient()
+    }
+  }
+
   const store = await getStore()
   const items = store[collection]
   return Array.isArray(items) ? (items as CollectionItemMap[K][]) : []

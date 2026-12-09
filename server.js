@@ -39,6 +39,20 @@ app
       .listen(port, hostname, () => {
         console.log(`> Reliable Company ready on http://${hostname}:${port}`)
         console.log(`> NODE_ENV=${process.env.NODE_ENV || 'development'}`)
+
+        if (!dev) {
+          const localBase = `http://127.0.0.1:${port}`
+          const keepalive = () => {
+            fetch(`${localBase}/api/health`)
+              .then((res) => {
+                if (!res.ok) console.error('[keepalive] health HTTP', res.status)
+              })
+              .catch((err) => console.error('[keepalive] health failed:', err?.message || err))
+          }
+          setTimeout(keepalive, 90_000)
+          setInterval(keepalive, 6 * 60 * 60 * 1000)
+          console.log('> Mongo keepalive: /api/health every 6h (plus once after 90s)')
+        }
       })
   })
   .catch((error) => {

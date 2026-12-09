@@ -1,8 +1,29 @@
 import { promises as fs } from 'fs'
 import path from 'path'
 
-import type { CmsStore } from '@/lib/cms/types'
+import type { CmsCollection, CmsStore } from '@/lib/cms/types'
 import { getDb, getMongoDbName, isMongoEnabled, resetMongoClient } from '@/lib/cms/mongodb'
+
+const FINDONE_MS = 50_000
+const READ_ATTEMPTS = 3
+
+function withReadTimeout<T>(promise: Promise<T>, label: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${label} timed out after ${FINDONE_MS}ms`)),
+      FINDONE_MS,
+    )
+    promise
+      .then((value) => {
+        clearTimeout(timer)
+        resolve(value)
+      })
+      .catch((error) => {
+        clearTimeout(timer)
+        reject(error)
+      })
+  })
+}
 
 const STORE_PATH = path.join(process.cwd(), 'data', 'cms-store.json')
 export const STORE_DOC_ID = 'main' as const
@@ -43,22 +64,55 @@ async function readStoreDocumentFromMongo(): Promise<{
 }> {
   const readOnce = async () => {
     const db = await getDb()
-    const doc = await db
-      .collection<CmsStoreDocument>('cms_store')
-      .findOne({ _id: STORE_DOC_ID })
+    const doc = await withReadTimeout(
+      db.collection<CmsStoreDocument>('cms_store').findOne({ _id: STORE_DOC_ID }),
+      'MongoDB full store read',
+    )
     return { data: doc?.data ?? null, updatedAt: doc?.updatedAt }
   }
 
-  try {
-    return await readOnce()
-  } catch (firstError) {
-    resetMongoClient()
+  let lastError: unknown
+  for (let attempt = 1; attempt <= READ_ATTEMPTS; attempt++) {
     try {
       return await readOnce()
-    } catch {
-      throw firstError
+    } catch (error) {
+      lastError = error
+      resetMongoClient()
     }
   }
+  throw lastError
+}
+
+/**
+ * Load one CMS array from Mongo without pulling the entire cms_store document (faster, fewer timeouts).
+ */
+export async function readCollectionFromMongo<K extends CmsCollection>(
+  collection: K,
+): Promise<CmsStore[K] | null> {
+  const projection = { [`data.${collection}`]: 1 as const }
+
+  const readOnce = async () => {
+    const db = await getDb()
+    const doc = await withReadTimeout(
+      db
+        .collection<Pick<CmsStoreDocument, '_id' | 'data'>>('cms_store')
+        .findOne({ _id: STORE_DOC_ID }, { projection }),
+      `MongoDB ${collection} read`,
+    )
+    const slice = doc?.data?.[collection]
+    return slice !== undefined ? slice : null
+  }
+
+  let lastError: unknown
+  for (let attempt = 1; attempt <= READ_ATTEMPTS; attempt++) {
+    try {
+      return await readOnce()
+    } catch (error) {
+      lastError = error
+      resetMongoClient()
+    }
+  }
+  throw lastError
 }
 
 async function writeStoreToMongo(store: CmsStore): Promise<void> {

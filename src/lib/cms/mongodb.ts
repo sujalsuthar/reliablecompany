@@ -6,12 +6,23 @@ const globalForMongo = globalThis as unknown as {
 }
 
 const PING_MS = 4_000
+const CONNECT_MS = 12_000
+/** Proactively recycle sockets on long-lived Masar Node processes (~monthly admin outages). */
+const MAX_CLIENT_AGE_MS = 4 * 60 * 60 * 1000
+
 const MONGO_OPTS = {
-  serverSelectionTimeoutMS: PING_MS,
-  connectTimeoutMS: PING_MS,
-  socketTimeoutMS: 15_000,
+  serverSelectionTimeoutMS: CONNECT_MS,
+  connectTimeoutMS: CONNECT_MS,
+  /** Full cms_store reads can exceed 15s as submissions grow — do not cap too low. */
+  socketTimeoutMS: 60_000,
   maxPoolSize: 5,
-  maxIdleTimeMS: 60_000,
+  maxIdleTimeMS: 120_000,
+}
+
+let lastSuccessfulMongoAt = 0
+
+export function markMongoSuccess(): void {
+  lastSuccessfulMongoAt = Date.now()
 }
 
 export function isMongoEnabled(): boolean {
@@ -54,8 +65,13 @@ async function connectMongoClient(): Promise<MongoClient> {
 
   if (!globalForMongo.mongoClientPromise) {
     const client = new MongoClient(uri, MONGO_OPTS)
-    globalForMongo.mongoClientPromise = client.connect().then((connected) => {
+    globalForMongo.mongoClientPromise = withTimeout(
+      client.connect(),
+      CONNECT_MS,
+      'MongoDB connect',
+    ).then((connected) => {
       globalForMongo.mongoClient = connected
+      markMongoSuccess()
       return connected
     })
   }
@@ -70,16 +86,25 @@ async function connectMongoClient(): Promise<MongoClient> {
 
 /** Drop stale sockets after long idle periods on shared hosting. */
 async function getLiveClient(): Promise<MongoClient> {
+  const staleByAge =
+    lastSuccessfulMongoAt > 0 && Date.now() - lastSuccessfulMongoAt > MAX_CLIENT_AGE_MS
+  if (staleByAge) {
+    resetMongoClient()
+  }
+
   if (globalForMongo.mongoClient) {
     try {
       const db = globalForMongo.mongoClient.db(getMongoDbName())
       await withTimeout(db.command({ ping: 1 }), PING_MS, 'MongoDB ping')
+      markMongoSuccess()
       return globalForMongo.mongoClient
     } catch {
       resetMongoClient()
     }
   }
-  return connectMongoClient()
+  const client = await connectMongoClient()
+  markMongoSuccess()
+  return client
 }
 
 export async function getDb(): Promise<Db> {
