@@ -157,6 +157,12 @@ export function createInitialStore(): CmsStore {
           description:
             'Accredited qualifications that reinforce our security rigor and trusted delivery standards.',
         },
+        clientLogos: {
+          label: 'Trusted By',
+          title: 'Trusted by Leading Organizations in Saudi Arabia',
+          description:
+            'Clients who rely on us to secure their applications, infrastructure, and industrial environments.',
+        },
       }).map(([key, content]) => {
         const ar = SECTION_CONTENT_AR[key]
         return [
@@ -225,6 +231,7 @@ export function createInitialStore(): CmsStore {
       { _id: 'cert-10', name: 'UNDSS', logoUrl: '/certifications/undss.png', order: 10 },
       { _id: 'cert-11', name: 'U.S. Department of Homeland Security', logoUrl: '/certifications/dhs.png', order: 11 },
     ],
+    clientLogos: [],
     values: [
       { _id: 'val-1', title: 'Real-World Testing', description: 'Simulated attacks that mirror actual threat actor techniques to find real vulnerabilities.', icon: 'Shield', order: 1 },
       { _id: 'val-2', title: 'Actionable Results', description: 'Prioritized findings with clear remediation guidance — not just theoretical reports.', icon: 'Target', order: 2 },

@@ -14,6 +14,7 @@ import type {
   BlogPost,
   Career,
   Certification,
+  ClientLogo,
   CompanyValue,
   Industry,
 } from '@/lib/cms/types'
@@ -233,6 +234,11 @@ export async function getCertifications(): Promise<Certification[]> {
     )
     return localizeCertifications(certs, locale)
   })
+}
+
+export async function getClientLogos(): Promise<ClientLogo[]> {
+  const store = await getStore()
+  return [...store.clientLogos].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 }
 
 export async function getCompanyValues(): Promise<CompanyValue[]> {

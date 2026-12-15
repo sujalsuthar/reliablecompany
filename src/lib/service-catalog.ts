@@ -686,6 +686,11 @@ export const MEGA_MENU_CATEGORIES: MegaMenuCategory[] = [
         labelAr: 'VAPT لأنظمة OT / IIoT و SCADA',
         href: '/services/ot-security-testing',
       },
+      {
+        label: 'IIoT & Industrial IoT Device Security',
+        labelAr: 'أمن أجهزة IIoT وإنترنت الأشياء الصناعي',
+        href: '/services/iot-device-security-testing',
+      },
     ],
   },
   {

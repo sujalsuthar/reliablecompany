@@ -23,6 +23,7 @@ export type SectionType =
   | 'pricing'
   | 'blog'
   | 'certifications'
+  | 'clientLogos'
 
 export type FieldType = 'text' | 'richtext' | 'image' | 'button'
 

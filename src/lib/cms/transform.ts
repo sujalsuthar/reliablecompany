@@ -291,7 +291,7 @@ export function formValuesToItem(collection: CmsCollection, values: Record<strin
     }
   }
 
-  if (collection === 'industries' || collection === 'certifications' || collection === 'values' || collection === 'whyStats') {
+  if (collection === 'industries' || collection === 'certifications' || collection === 'clientLogos' || collection === 'values' || collection === 'whyStats') {
     if ('order' in data) data.order = Number(values.order) || 0
     return data
   }

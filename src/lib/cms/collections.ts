@@ -434,6 +434,27 @@ export const COLLECTION_CONFIGS: Record<CmsCollection, CollectionConfig> = {
       { key: 'order', label: 'Order', type: 'number' },
     ],
   },
+  clientLogos: {
+    key: 'clientLogos',
+    label: 'Client Logos',
+    singular: 'Client Logo',
+    adminPath: '/admin/client-logos',
+    listColumns: [
+      { key: 'name', label: 'Client' },
+      { key: 'order', label: 'Order' },
+    ],
+    fields: [
+      { key: 'name', label: 'Client Name', type: 'text', required: true, helpText: 'Used as alt text if no logo is uploaded' },
+      {
+        key: 'logoUrl',
+        label: 'Logo',
+        type: 'image',
+        helpText: 'Client/partner logo shown in the homepage "Trusted By" strip',
+      },
+      { key: 'websiteUrl', label: 'Website URL (optional)', type: 'text', placeholder: 'https://client-website.com' },
+      { key: 'order', label: 'Order', type: 'number' },
+    ],
+  },
   values: {
     key: 'values',
     label: 'Company Values',

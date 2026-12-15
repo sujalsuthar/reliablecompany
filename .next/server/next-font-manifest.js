@@ -1,1 +1,1 @@
-self.__NEXT_FONT_MANIFEST='{"pages":{},"app":{},"appUsingSizeAdjust":false,"pagesUsingSizeAdjust":false}';
+self.__NEXT_FONT_MANIFEST='{"pages":{},"app":{"/root/Downloads/reliable/src/app/layout":["static/media/350b852752f8489d-s.p.woff2","static/media/01f0c602c274ea55-s.p.woff2","static/media/586e57b3d60ee73a-s.p.woff2","static/media/dd994fbf464986f0-s.p.woff2","static/media/63a79a6cf340c5d2-s.p.woff2","static/media/1ebb550cd0a67fc6-s.p.woff2"]},"appUsingSizeAdjust":true,"pagesUsingSizeAdjust":false}';

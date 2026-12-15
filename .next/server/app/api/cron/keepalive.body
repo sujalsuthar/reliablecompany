@@ -1,1 +1,1 @@
-{"at":"2026-12-09T17:58:37.545Z","ping":{"ok":true},"cms":{"ok":true,"source":"mongo","hasData":true}}
+{"at":"2026-12-15T13:13:09.699Z","ping":{"ok":false,"error":"MONGODB_URI is not set on the server"},"cms":{"ok":true,"source":"disk","hasData":true}}

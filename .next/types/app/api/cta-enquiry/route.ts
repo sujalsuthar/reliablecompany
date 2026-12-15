@@ -1,4 +1,4 @@
-// File: C:\FOR JAINISH\reliablecompany\reliable-engineering - Copy\src\app\api\cta-enquiry\route.ts
+// File: /root/Downloads/reliable/src/app/api/cta-enquiry/route.ts
 import * as entry from '../../../../../src/app/api/cta-enquiry/route.js'
 import type { NextRequest } from 'next/server.js'
 

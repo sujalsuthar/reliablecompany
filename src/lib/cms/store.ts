@@ -7,6 +7,7 @@ import type {
   Career,
   CareerApplication,
   Certification,
+  ClientLogo,
   CmsCollection,
   CmsPages,
   CmsProject,
@@ -205,6 +206,7 @@ function migrateStore(store: CmsStore): CmsStore {
     'divisions',
     'team',
     'certifications',
+    'clientLogos',
     'values',
     'whyStats',
   ]
@@ -400,6 +402,7 @@ type CollectionItemMap = {
   divisions: Division
   team: TeamMember
   certifications: Certification
+  clientLogos: ClientLogo
   values: CompanyValue
   whyStats: WhyStat
 }
@@ -527,6 +530,9 @@ export async function deleteCollectionItem(
       break
     case 'certifications':
       store.certifications = next as Certification[]
+      break
+    case 'clientLogos':
+      store.clientLogos = next as ClientLogo[]
       break
     case 'values':
       store.values = next as CompanyValue[]

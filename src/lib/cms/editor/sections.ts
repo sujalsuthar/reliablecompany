@@ -206,10 +206,22 @@ export const SECTION_DEFINITIONS: Record<SectionType, SectionDefinition> = {
       { path: 'sectionContent.certifications.description', type: 'richtext', label: 'Description' },
     ],
   },
+  clientLogos: {
+    type: 'clientLogos',
+    label: 'Client Logos',
+    description: 'Trusted-by client logo strip (manage items in Client Logos CMS)',
+    icon: 'Building',
+    fields: [
+      { path: 'sectionContent.clientLogos.label', type: 'text', label: 'Section Label' },
+      { path: 'sectionContent.clientLogos.title', type: 'text', label: 'Section Title' },
+      { path: 'sectionContent.clientLogos.description', type: 'richtext', label: 'Description' },
+    ],
+  },
 }
 
 export const DEFAULT_HOMEPAGE_SECTIONS: SectionType[] = [
   'hero',
+  'clientLogos',
   'campaigns',
   'services',
   'whyUs',

@@ -4,5 +4,5 @@ Disallow: /admin/
 Disallow: /api/admin/
 Disallow: /api/cms/
 
-Host: https://reliablecompany.sa
-Sitemap: https://reliablecompany.sa/sitemap.xml
+Host: http://localhost:3000
+Sitemap: http://localhost:3000/sitemap.xml

@@ -1,6 +1,7 @@
 import BlogSection from '@/components/sections/BlogSection'
 import Campaigns from '@/components/sections/Campaigns'
 import Certifications from '@/components/sections/Certifications'
+import ClientLogos from '@/components/sections/ClientLogos'
 import CTABannerSection from '@/components/sections/CTABannerSection'
 import CustomLine from '@/components/sections/CustomLine'
 import Divisions from '@/components/sections/Divisions'
@@ -58,6 +59,8 @@ export default async function HomePageRenderer() {
             return wrap('blog', <BlogSection />, section.id)
           case 'certifications':
             return wrap('certifications', <Certifications />, section.id)
+          case 'clientLogos':
+            return wrap('clientLogos', <ClientLogos />, section.id)
           default:
             return null
         }

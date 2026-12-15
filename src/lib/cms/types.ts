@@ -163,6 +163,14 @@ export interface CompanyValue {
   order?: number
 }
 
+export interface ClientLogo {
+  _id: string
+  name: string
+  logoUrl?: string
+  websiteUrl?: string
+  order?: number
+}
+
 export interface CmsPages {
   about: Page
   privacy: Page
@@ -186,6 +194,7 @@ export interface CmsStore {
   team: TeamMember[]
   industries: Industry[]
   certifications: Certification[]
+  clientLogos: ClientLogo[]
   values: CompanyValue[]
   pages: CmsPages
   pageSeo: PageSeoMap
@@ -211,6 +220,7 @@ export type CmsCollection =
   | 'divisions'
   | 'team'
   | 'certifications'
+  | 'clientLogos'
   | 'values'
   | 'whyStats'
   | 'campaigns'

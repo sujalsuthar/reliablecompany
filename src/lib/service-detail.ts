@@ -85,6 +85,9 @@ export function mergeBilingualFaqs(
 }
 
 export const SERVICE_CATEGORY_OPTIONS = [
-  { label: 'Project Management', value: 'Project Management' },
-  { label: 'Engineering Services', value: 'Engineering Services' },
+  { label: 'Offensive Security', value: 'Offensive Security' },
+  { label: 'OT & Industrial Cybersecurity', value: 'OT & Industrial Cybersecurity' },
+  { label: 'GRC & Compliance', value: 'GRC & Compliance' },
+  { label: 'Incident Response & Resilience', value: 'Incident Response & Resilience' },
+  { label: 'Security Assessments', value: 'Security Assessments' },
 ] as const
